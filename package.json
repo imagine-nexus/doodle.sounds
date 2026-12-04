@@ -1,0 +1,24 @@
+{
+  "name": "doodle-sounds",
+  "version": "1.0.0",
+  "description": "Doodle Sound: Open Atmos & IMAX-Enhanced style spatial audio system for web streaming platforms",
+  "type": "module",
+  "main": "./packages/engine/dist/DoodleSoundEngine.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/imagine-nexus/doodle.sounds.git"
+  },
+  "scripts": {
+    "dev": "npx serve .",
+    "encode": "node packages/encoder-cli/encode.mjs"
+  },
+  "keywords": [
+    "spatial-audio",
+    "web-audio",
+    "hrtf",
+    "dolby-atmos",
+    "imax-enhanced",
+    "streaming"
+  ],
+  "license": "MIT"
+}

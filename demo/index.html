@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doodle Sound — Spatial Audio Studio</title>
+  <style>
+    :root { --bg: #0b0d14; --panel: #141824; --accent: #6c5ce7; --cyan: #00cec9; --text: #eef1f7; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 32px 16px; }
+    .app { width: 100%; max-width: 820px; background: var(--panel); border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); border: 1px solid #242a3d; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.5px; }
+    .badge { background: linear-gradient(135deg, var(--accent), var(--cyan)); color: #000; font-weight: 700; font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    button { background: #22283a; color: var(--text); border: 1px solid #323b54; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+    button:hover { background: #2d354d; }
+    button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary { background: var(--cyan); color: #071014; border: none; }
+    .stage { display: grid; grid-template-columns: 1fr 240px; gap: 20px; align-items: center; }
+    canvas { width: 100%; background: #090b10; border-radius: 12px; border: 1px solid #232a3e; }
+    .info { font-size: 0.9rem; line-height: 1.6; color: #b5bfd6; }
+    .imax-box { margin-top: 16px; background: #000; border-radius: 8px; overflow: hidden; transition: aspect-ratio 0.6s ease; aspect-ratio: 2.39 / 1; display: flex; align-items: center; justify-content: center; border: 1px solid #2d354d; }
+    .imax-box.expanded { aspect-ratio: 1.90 / 1; border-color: var(--cyan); }
+    .imax-label { font-size: 0.8rem; letter-spacing: 2px; color: var(--cyan); text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Doodle Sound <span style="opacity:0.5;font-weight:400;">Engine v1.0</span></h1>
+      <span class="badge">ATMOS + IMAX-STYLE</span>
+    </header>
+
+    <div class="controls">
+      <button id="btnPlay" class="primary">▶ Start 3D Audio Demo</button>
+      <button class="mode-btn active" data-mode="binaural-hrtf">Binaural HRTF</button>
+      <button class="mode-btn" data-mode="doodle-cinema">Doodle Cinema (IMAX)</button>
+      <button class="mode-btn" data-mode="stereo-bypass">Stereo Bypass</button>
+      <button id="btnAspect">Toggle 1.90:1 Expanded</button>
+    </div>
+
+    <div class="stage">
+      <canvas id="radar" width="460" height="320"></canvas>
+      <div class="info">
+        <strong>Wear headphones</strong> for 3D HRTF binaural positioning.<br><br>
+        • <span style="color:#00cec9;">Cyan Orb:</span> Orbiting 3D Spatial Object<br>
+        • <span style="color:#6c5ce7;">Purple Pulse:</span> 55 Hz IMAX LFE Sub-Bass<br>
+        • <strong>Cinema Mode:</strong> Adds procedural theatre acoustics + 4.5 dB sub-bass shelf.
+      </div>
+    </div>
+
+    <div id="imaxBox" class="imax-box">
+      <span id="imaxLabel" class="imax-label">Viewport: 2.39:1 Scope</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { DoodleSoundEngine } from '../packages/engine/dist/DoodleSoundEngine.js';
+
+    let engine = null;
+    let running = false;
+    let angle = 0;
+
+    const canvas = document.getElementById('radar');
+    const ctx2d = canvas.getContext('2d');
+    const btnPlay = document.getElementById('btnPlay');
+    const imaxBox = document.getElementById('imaxBox');
+    const imaxLabel = document.getElementById('imaxLabel');
+
+    btnPlay.addEventListener('click', async () => {
+      if (running) {
+        await engine.ctx.suspend();
+        running = false;
+        btnPlay.textContent = '▶ Resume 3D Audio Demo';
+        return;
+      }
+
+      if (!engine) {
+        engine = new DoodleSoundEngine({ crossoverHz: 70 });
+
+        // Synthesize an orbiting 3D spatial tone
+        const osc = engine.ctx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.value = 220;
+        const filter = engine.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 900;
+        const oscGain = engine.ctx.createGain();
+        oscGain.gain.value = 0.14;
+        osc.connect(filter);
+        filter.connect(oscGain);
+        osc.start();
+        engine.addAudioNodeObject('orbiter', oscGain);
+
+        // Synthesize a deep 52 Hz IMAX-style sub-bass rumble
+        const sub = engine.ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.value = 52;
+        const subGain = engine.ctx.createGain();
+        subGain.gain.value = 0.18;
+        sub.connect(subGain);
+        sub.start();
+        engine.addAudioNodeObject('lfe-sub', subGain);
+        engine.setObjectPosition('lfe-sub', 0, -1, -2);
+      }
+
+      await engine.resume();
+      running = true;
+      btnPlay.textContent = '⏸ Pause Demo';
+      animate();
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (engine) engine.setMode(btn.dataset.mode);
+      });
+    });
+
+    document.getElementById('btnAspect').addEventListener('click', () => {
+      imaxBox.classList.toggle('expanded');
+      imaxLabel.textContent = imaxBox.classList.contains('expanded')
+        ? 'Viewport: 1.90:1 Doodle IMAX Expanded'
+        : 'Viewport: 2.39:1 Scope';
+    });
+
+    function animate() {
+      if (!running) return;
+      angle += 0.025;
+      const x = Math.cos(angle) * 4.5;
+      const z = Math.sin(angle) * 4.5;
+      const y = Math.sin(angle * 2) * 1.5;
+
+      engine.setObjectPosition('orbiter', x, y, z);
+
+      // Draw 3D Radar
+      ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+
+      // Grid rings
+      ctx2d.strokeStyle = '#1e2538';
+      [45, 90, 135].forEach(r => {
+        ctx2d.beginPath();
+        ctx2d.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx2d.stroke();
+      });
+
+      // Listener head
+      ctx2d.fillStyle = '#eef1f7';
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, 8, 0, Math.PI * 2);
+      ctx2d.fill();
+
+      // Orbiting object
+      const px = cx + x * 24;
+      const py = cy + z * 24;
+      ctx2d.fillStyle = '#00cec9';
+      ctx2d.beginPath();
+      ctx2d.arc(px, py, 10 + y * 2, 0, Math.PI * 2);
+      ctx2d.fill();
+
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>

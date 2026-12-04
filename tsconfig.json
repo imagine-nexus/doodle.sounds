@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "declaration": true,
+    "strict": true,
+    "outDir": "./packages/engine/dist",
+    "rootDir": "./packages/engine/src"
+  },
+  "include": [
+    "packages/engine/src/**/*",
+    "packages/spec/**/*"
+  ]
+}

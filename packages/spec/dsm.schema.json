@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Doodle Sound Metadata (DSM)",
+  "type": "object",
+  "required": [
+    "version",
+    "profile",
+    "objects"
+  ],
+  "properties": {
+    "version": {
+      "type": "string",
+      "example": "1.0"
+    },
+    "profile": {
+      "type": "string",
+      "enum": [
+        "doodle-imax",
+        "doodle-atmos",
+        "doodle-standard"
+      ]
+    },
+    "loudnessTargetLKFS": {
+      "type": "number",
+      "default": -18
+    },
+    "bassCrossoverHz": {
+      "type": "number",
+      "default": 70
+    },
+    "aspectCues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "t",
+          "ratio"
+        ],
+        "properties": {
+          "t": {
+            "type": "number"
+          },
+          "ratio": {
+            "type": "string",
+            "enum": [
+              "1.90:1",
+              "2.39:1",
+              "16:9"
+            ]
+          }
+        }
+      }
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "keyframes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "trackIndex": {
+            "type": "integer"
+          },
+          "keyframes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "t",
+                "x",
+                "y",
+                "z"
+              ],
+              "properties": {
+                "t": {
+                  "type": "number"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "z": {
+                  "type": "number"
+                },
+                "gain": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

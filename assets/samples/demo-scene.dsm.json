@@ -1,0 +1,64 @@
+{
+  "version": "1.0",
+  "profile": "doodle-imax",
+  "loudnessTargetLKFS": -18,
+  "bassCrossoverHz": 70,
+  "aspectCues": [
+    {
+      "t": 0.0,
+      "ratio": "2.39:1"
+    },
+    {
+      "t": 4.0,
+      "ratio": "1.90:1"
+    },
+    {
+      "t": 10.0,
+      "ratio": "2.39:1"
+    }
+  ],
+  "objects": [
+    {
+      "id": "helicopter",
+      "label": "Overhead Helicopter",
+      "trackIndex": 1,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "x": -6,
+          "y": 4,
+          "z": -5,
+          "gain": 0.85
+        },
+        {
+          "t": 3.5,
+          "x": 0,
+          "y": 5,
+          "z": 0,
+          "gain": 1.0
+        },
+        {
+          "t": 7.0,
+          "x": 6,
+          "y": 3,
+          "z": 4,
+          "gain": 0.75
+        }
+      ]
+    },
+    {
+      "id": "sub-rumble",
+      "label": "Theatrical LFE Sub",
+      "trackIndex": 2,
+      "keyframes": [
+        {
+          "t": 0.0,
+          "x": 0,
+          "y": -2,
+          "z": -2,
+          "gain": 0.9
+        }
+      ]
+    }
+  ]
+}
